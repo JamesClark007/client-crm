@@ -1,0 +1,19 @@
+{
+  "name": "client-crm",
+  "version": "1.0.0",
+  "description": "A small CRM: browser UI, Node.js REST API and SQLite database. No dependencies.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "prestart": "node scripts/check-node.js",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "predev": "node scripts/check-node.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "pretest": "node scripts/check-node.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true
+}

@@ -1,0 +1,13 @@
+# One-click deploy of the full app (UI + API + SQLite) to Render. See README "Host the server".
+# Note: on Render's free plan the disk is temporary, so the database resets when the service restarts.
+services:
+  - type: web
+    name: client-crm
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

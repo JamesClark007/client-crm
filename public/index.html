@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client CRM</title>
+<meta name="description" content="A small CRM for tracking contacts, deals and activity.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>Client CRM</h1>
+    <span class="tag" id="modeTag" hidden></span>
+    <span class="sync" id="sync" data-s="wait"><i></i><span id="syncT">Connecting…</span></span>
+  </div>
+  <input id="q" type="search" placeholder="Search name, company, email" aria-label="Search contacts" autocomplete="off">
+  <button class="btn" id="newBtn" type="button">New contact</button>
+</header>
+
+<div class="banner" id="modeBanner" hidden>
+  <p class="wrap"><b>Demo mode.</b> There’s no server behind this link, so anything you add is saved only in your own browser. Run the project with <code>npm start</code> to use the SQLite database. <a href="https://github.com/JamesClark007/client-crm#run-it-locally">How to run it</a> · <button class="link" id="resetDemo" type="button">Reset demo data</button></p>
+</div>
+
+<section class="band" aria-label="Pipeline summary">
+  <div class="wrap">
+    <div>
+      <p class="kick">Open pipeline</p>
+      <div class="big num" id="openV">$0</div>
+      <p class="sub" id="openS">Loading contacts…</p>
+    </div>
+    <div class="stages" role="group" aria-label="Filter contacts by stage">
+      <button class="st" type="button" data-stage="Lead" aria-pressed="false"><b>Lead</b><span class="bar"><i></i></span><span class="v"></span></button>
+      <button class="st" type="button" data-stage="Qualified" aria-pressed="false"><b>Qualified</b><span class="bar"><i></i></span><span class="v"></span></button>
+      <button class="st" type="button" data-stage="Proposal" aria-pressed="false"><b>Proposal</b><span class="bar"><i></i></span><span class="v"></span></button>
+      <button class="st" type="button" data-stage="Won" aria-pressed="false"><b>Won</b><span class="bar"><i></i></span><span class="v"></span></button>
+      <button class="st" type="button" data-stage="Lost" aria-pressed="false"><b>Lost</b><span class="bar"><i></i></span><span class="v"></span></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section aria-label="Contacts">
+    <div class="listhd">
+      <h2>Contacts</h2><span class="note sp" id="count"></span>
+      <button class="link" id="clrF" type="button" hidden>Show all stages</button>
+      <span class="note" id="sampleNote" hidden>Includes sample contacts · <button class="link" id="clearS" type="button">Remove them</button></span>
+    </div>
+    <table class="stack" id="tbl" hidden>
+      <thead><tr>
+        <th data-k="name" aria-sort="none"><button type="button">Name</button></th>
+        <th data-k="stage" aria-sort="none"><button type="button">Stage</button></th>
+        <th data-k="value" class="r" aria-sort="none"><button type="button">Value</button></th>
+        <th data-k="touch" aria-sort="descending"><button type="button">Last touch</button></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div id="empty">
+      <p data-e="load">Loading contacts…</p>
+      <p data-e="none" hidden>No contacts yet. Add the first one and it saves straight to the database.</p>
+      <p data-e="match" hidden>No contacts match that search or stage.</p>
+      <p data-e="fail" hidden>Can’t reach the server. Check that it’s running, then reload this page.</p>
+      <button class="btn" id="addFirst" type="button" hidden>Add a contact</button>
+    </div>
+  </section>
+
+  <aside id="panel" aria-labelledby="pTitle" hidden>
+    <div class="phd">
+      <div><h2 id="pTitle">New contact</h2><span class="note" id="pMeta"></span></div>
+      <button class="btn ghost" id="closeP" type="button">Close</button>
+    </div>
+    <form id="form" novalidate>
+      <label>Name<input name="name" required maxlength="120" autocomplete="off"></label>
+      <label>Company<input name="company" maxlength="120" autocomplete="off"></label>
+      <div class="two">
+        <label>Email<input name="email" type="email" maxlength="200" autocomplete="off"></label>
+        <label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <label>Stage<select name="stage"><option>Lead</option><option>Qualified</option><option>Proposal</option><option>Won</option><option>Lost</option></select></label>
+        <label>Deal value (USD)<input name="value" type="number" min="0" step="100" inputmode="numeric"></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="row">
+        <button class="btn" id="saveB" type="submit" disabled>Save</button>
+        <button class="btn ghost" id="revB" type="button" disabled>Revert</button>
+        <span class="sp"></span>
+        <button class="link danger" id="delB" type="button">Delete contact</button>
+      </div>
+      <div id="delConfirm" class="row" hidden>
+        <span class="sp">Delete this contact and its activity?</span>
+        <button class="btn danger" id="delYes" type="button">Delete</button>
+        <button class="btn ghost" id="delNo" type="button">Keep</button>
+      </div>
+    </form>
+    <section id="actSec" aria-label="Activity" hidden>
+      <h3>Activity</h3>
+      <form id="actForm">
+        <select name="kind" aria-label="Activity type"><option>Note</option><option>Call</option><option>Email</option><option>Meeting</option></select>
+        <input name="text" placeholder="What happened?" aria-label="Activity details" maxlength="1000" autocomplete="off" required>
+        <button class="btn" type="submit">Log</button>
+      </form>
+      <ol id="acts"></ol>
+    </section>
+  </aside>
+</main>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

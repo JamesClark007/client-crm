@@ -5,8 +5,11 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
+    "prestart": "node scripts/check-node.js",
     "start": "node --disable-warning=ExperimentalWarning server.js",
+    "predev": "node scripts/check-node.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "pretest": "node scripts/check-node.js",
     "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "engines": {

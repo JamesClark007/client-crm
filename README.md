@@ -41,23 +41,71 @@ flowchart LR
 | Server and REST API | JavaScript on Node.js 22.13+ (`node:http`) |
 | Database | SQLite through Node's built-in `node:sqlite`; schema in `db/schema.sql` |
 | Tests | Node's built-in test runner (`node:test`) |
+| Setup check | `scripts/check-node.js` stops early with a clear message on Node.js older than 22.13 |
 | CI and hosting | GitHub Actions (YAML), GitHub Pages; optional Render blueprint |
 
 No npm packages are needed. There is nothing to install apart from Node.js.
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 22.13 or newer (`node --version`).
+It takes about two minutes. The project has no dependencies, so there's nothing to install apart from Node.js and Git.
+
+### 1. Check you have Node.js and Git
+
+Open a terminal (Terminal on macOS, PowerShell on Windows) and run:
+
+```bash
+node --version
+git --version
+```
+
+- `node --version` must print **v22.13.0 or newer** (v22.x from 22.13, v23, v24 and later all work). If it's older or missing, install the LTS version from [nodejs.org](https://nodejs.org). On macOS with Homebrew you can run `brew install node` instead.
+- If `git` is missing: on macOS run `xcode-select --install`; on Windows install it from [git-scm.com](https://git-scm.com).
+
+### 2. Download the project
 
 ```bash
 git clone https://github.com/JamesClark007/client-crm.git
 cd client-crm
+```
+
+Check you're in the right folder: `ls` (or `dir` on Windows) should list `package.json`, `server.js`, `public` and `db`.
+
+### 3. Start the server
+
+```bash
 npm start
 ```
 
-Open http://localhost:3000. The header shows **SQLite server**, and your data is saved in `data/crm.db`.
+You should see:
 
-Settings (environment variables):
+```
+Client CRM is running at http://localhost:3000
+```
+
+You don't need `npm install` first, but running it does no harm.
+
+### 4. Open the app
+
+Go to **http://localhost:3000** in your browser. The header shows **SQLite server** and a green "Connected to database" dot. Anything you add is saved in `data/crm.db` inside the project folder, so it's still there after you restart the server.
+
+The first start loads seven made-up sample contacts. Click **Remove them** above the list to clear them.
+
+### 5. Stop the server
+
+Press **Ctrl+C** in the terminal where it's running. Run `npm start` again to restart; your data stays.
+
+### Run the tests
+
+```bash
+npm test
+```
+
+You should see `# pass 10` and `# fail 0`. The tests use a temporary in-memory database, so your saved data isn't touched.
+
+### Options
+
+Set these environment variables before `npm start`:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -66,7 +114,24 @@ Settings (environment variables):
 | `SEED` | `true` | Set to `false` to start with an empty database |
 | `CORS_ORIGIN` | empty | Lets a page on another address use the API, e.g. `https://jamesclark007.github.io` |
 
-Run the tests with `npm test`.
+```bash
+PORT=3001 npm start            # macOS / Linux
+$env:PORT=3001; npm start      # Windows PowerShell
+```
+
+To start again from scratch, stop the server, delete the `data` folder, and run `npm start`. The sample contacts load again.
+
+To get later updates, run `git pull` in the project folder.
+
+### Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `npm error enoent Could not read package.json` | You're not in the project folder, or your copy is from before 14 Dec 2026, when a plain clone only got the web page. Run `cd client-crm` and check `ls` lists `package.json`. If it doesn't, delete the folder and run the `git clone` command again. |
+| `Client CRM needs Node.js 22.13 or newer` or `No such built-in module: node:sqlite` | Your Node.js is too old. Install the LTS version from [nodejs.org](https://nodejs.org), open a new terminal, and check `node --version`. |
+| `Error: listen EADDRINUSE: address already in use :::3000` | Something else is using port 3000, perhaps the CRM in another terminal. Stop that one, or run on another port: `PORT=3001 npm start`. |
+| The page is blank, or the header says **Demo mode** | Open **http://localhost:3000** from a browser while `npm start` is running. Double-clicking `index.html` doesn't connect to the server. |
+| `ExperimentalWarning: SQLite is an experimental feature` | Harmless. Node marks its SQLite module as experimental; the npm scripts hide this message.
 
 ## REST API
 
@@ -119,6 +184,11 @@ client-crm/
 │   ├── sample-data.js     The made-up sample contacts
 │   └── config.js          Optional address of a deployed server
 ├── test/api.test.js       API tests (npm test)
+├── scripts/check-node.js  Stops npm start / npm test early on a Node.js that's too old
 ├── render.yaml            Render deploy blueprint
-└── .github/workflows/     Tests on every push; publish public/ to GitHub Pages
+└── .github/workflows/     Tests on every push; rebuild the gh-pages branch from main
 ```
+
+## Branches
+
+Work on `main`. On every push to `main`, GitHub Actions rebuilds the `gh-pages` branch from it: the whole project minus the `.github` folder, plus a small `index.html` that sends visitors to the app in `public/`. GitHub Pages serves that branch as the live demo, and a clone of either branch runs locally.
